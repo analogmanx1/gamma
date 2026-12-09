@@ -332,6 +332,7 @@ footer .caution { color: #c62828; font-weight: bold; margin-top: 4px; font-size:
 <footer>
   <p>γ ＝ 成分量(μg) ÷ 合計液量(mL) × 流速(mL/h) ÷ 60 ÷ 体重(kg)</p>
   <p class="caution">※ 計算結果は必ずダブルチェックしてから使用してください。</p>
+  <p id="build-version">入力チェック改訂版 v2</p>
 </footer>
 </div>
 
@@ -376,14 +377,13 @@ footer .caution { color: #c62828; font-weight: bold; margin-top: 4px; font-size:
   let mode = "gamma"; // "gamma"（青） / "rate"（緑）
   let drugUnit = "mg"; // "mg" / "ug"
 
-  // 全角→半角の自動変換（入力ミス防止）
+  // 全角の数字・小数点を変換する。区切り文字は消さず、入力エラーにする。
   function normalizeNumberText(text) {
     return text
       .replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
-      .replace(/[．。]/g, ".")
-      .replace(/[，、,]/g, "")
+      .replace(/．/g, ".")
       .replace(/[ー－―‐]/g, "-")
-      .replace(/\s+/g, "");
+      .trim();
   }
 
   function readNumber(inputEl) {
@@ -421,7 +421,7 @@ footer .caution { color: #c62828; font-weight: bold; margin-top: 4px; font-size:
     if (!r.ok) {
       if (r.reason === "empty") setError(inputEl, "入力してください");
       else if (r.reason === "negative") setError(inputEl, "0以上の数字を入力してください");
-      else setError(inputEl, "数字だけを入力してください");
+      else setError(inputEl, "数字を入力してください。小数点は「.」、カンマや数字の途中の空白は使えません");
       return null;
     }
     if (!allowZero && r.value === 0) {
